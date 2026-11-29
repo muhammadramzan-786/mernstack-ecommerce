@@ -1,7 +1,32 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { loginSchema } from '../../validation/loginSchema'
+import { useLogin } from '../../hooks/useAuth'
 
 function Login() {
+  const [showHidePass, setShowHidePass] = useState(false);
+  const { register, handleSubmit, formState: { errors }, trigger } = useForm({
+    resolver: yupResolver(loginSchema), defaultValues: {
+      email: "",
+      password: ""
+    },
+    mode: "onChange",
+    reValidateMode: "onChange"
+  })
+
+  const { handleLogin, loading, error } = useLogin()
+
+const loginFormSubmit = async (data) => {
+    try {
+        const response = await handleLogin(data)
+        console.log(response)
+    } catch (error) {
+        console.log("Status:", error.response?.status)
+        console.log("Message:", error.response?.data?.message)
+    }
+}
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-white">
       {/* Left panel */}
@@ -22,15 +47,14 @@ function Login() {
 
         <div className="relative max-w-md">
           <h2 className="text-4xl font-semibold leading-tight tracking-tight">
-            Apna kaam, ek hi jagah par.
+            Everything you need, all in one place.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-300">
-            Login karein aur wahin se shuru karein jahan chhora tha. Aap ka sara data
-            mehfooz aur hamesha aap ke saath.
+            Log in and pick up right where you left off. All your data is secure and always with you.
           </p>
         </div>
 
-        <p className="relative text-sm text-slate-400">© 2026 YourBrand. Sab huqooq mehfooz hain.</p>
+        <p className="relative text-sm text-slate-400">© 2026 YourBrand. All rights reserved.</p>
       </div>
 
       {/* Right panel */}
@@ -48,10 +72,10 @@ function Login() {
           </div>
 
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Welcome back</h1>
-          <p className="mt-2 text-sm text-slate-500">Apne account mein login karein</p>
+          <p className="mt-2 text-sm text-slate-500">Login your account</p>
 
           {/* Social buttons */}
-          <div className="mt-8 grid grid-cols-2 gap-3">
+          <div className="mt-8 grid grid-cols-1 gap-3">
             <button
               type="button"
               className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
@@ -64,34 +88,29 @@ function Login() {
               </svg>
               Google
             </button>
-            <button
-              type="button"
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
-              </svg>
-              GitHub
-            </button>
           </div>
 
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs text-slate-400">ya email se</span>
+            <span className="text-xs text-slate-400">or continue with email</span>
             <div className="h-px flex-1 bg-slate-200" />
           </div>
 
-          <form className="space-y-5">
+          <form className="space-y-5" onSubmit={handleSubmit(loginFormSubmit)}>
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
                 Email
               </label>
-              <input
+              <input {...register("email")} onBlur={() => trigger("email")}
                 id="email"
                 type="email"
+                name="email" error={errors.email}
                 placeholder="you@example.com"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
               />
+              <p className={`text-red-500 text-sm mt-1 h-5 transition-opacity duration-200 ${errors.email ? "opacity-100" : "opacity-0"}`}>
+                {errors.email?.message || ""}
+              </p>
             </div>
 
             <div>
@@ -100,15 +119,18 @@ function Login() {
                   Password
                 </label>
                 <Link to="/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
-                  Bhool gaye?
+                  Forgot Password?
                 </Link>
               </div>
-              <input
-                id="password"
+              <input {...register("password")} onBlur={() => trigger("password")} error={errors.password}
+                id="password" name="password"
                 type="password"
                 placeholder="••••••••"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
               />
+              <p className={`text-red-500 text-sm mt-1 h-5 transition-opacity duration-200 ${errors.password ? "opacity-100" : "opacity-0"}`}>
+                {errors.password?.message || " "}
+              </p>
             </div>
 
             <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -116,7 +138,7 @@ function Login() {
                 type="checkbox"
                 className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
               />
-              Mujhe yaad rakhein
+              Remember me
             </label>
 
             <button
@@ -128,9 +150,9 @@ function Login() {
           </form>
 
           <p className="mt-8 text-center text-sm text-slate-500">
-            Account nahi hai?{' '}
+            Don't have account?{' '}
             <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
-              Sign up karein
+              Sign up
             </Link>
           </p>
         </div>
