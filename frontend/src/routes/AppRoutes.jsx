@@ -14,7 +14,22 @@ import Login from '../pages/auth/Login'
 import Register from '../pages/auth/Register'
 import ResetPassword from '../pages/auth/ResetPassword'
 import VerifyOTP from '../pages/auth/VerifyOTP'
+// Public Pages
 import Home from '../pages/public/Home'
+import Cart from '../pages/public/Cart'
+import Products from '../pages/public/Products'
+import ProductDetails from '../pages/public/ProductDetails'
+import Categories from '../pages/public/Categories'
+import CategoryProducts from '../pages/public/CategoryProducts'
+// Customer Pages
+import Account from '../pages/customer/Account'
+import Profile from '../pages/customer/Profile'
+import Addresses from '../pages/customer/Addresses'
+import Orders from '../pages/customer/Orders'
+import OrderDetails from '../pages/customer/OrderDetails'
+import Reviews from '../pages/customer/Reviews'
+import Checkout from '../pages/customer/Checkout'
+
 import PagePlaceholder from '../pages/PagePlaceholder'
 import ProtectedRoute from './ProtectedRoute'
 
@@ -23,31 +38,21 @@ function AppRoutes() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
-        <Route
-          path="cart"
-          element={
-            <PagePlaceholder
-              title="Shopping cart"
-              description="Review the items in your cart before checkout."
-              actionTo="/checkout"
-              actionLabel="Continue to checkout"
-            />
-          }
-        />
-        <Route path="products" element={<PagePlaceholder title="Products" description="Browse our complete product collection." />} />
-        <Route path="products/:productId" element={<PagePlaceholder title="Product details" description="View product information and add it to your cart." />} />
-        <Route path="categories" element={<PagePlaceholder title="Categories" description="Browse products by category." />} />
-        <Route path="categories/:categoryId" element={<PagePlaceholder title="Category products" description="Explore products in this category." />} />
+        <Route path="cart" element={<Cart /> } />
+        <Route path="products" element={<Products />} />
+        <Route path="products/:productId" element={<ProductDetails />} />
+        <Route path="categories" element={<Categories />} />
+        <Route path="categories/:categoryId" element={<CategoryProducts />} />
       </Route>
 
       <Route element={<ProtectedRoute><CustomerLayout /></ProtectedRoute>}>
-        <Route path="account" element={<PagePlaceholder title="My account" />} />
-        <Route path="account/profile" element={<PagePlaceholder title="Profile" />} />
-        <Route path="account/addresses" element={<PagePlaceholder title="Addresses" />} />
-        <Route path="account/orders" element={<PagePlaceholder title="My orders" />} />
-        <Route path="account/orders/:orderId" element={<PagePlaceholder title="Order details" />} />
-        <Route path="account/reviews" element={<PagePlaceholder title="My reviews" />} />
-        <Route path="checkout" element={<PagePlaceholder title="Checkout" />} />
+        <Route path="account" element={<Account />} />
+        <Route path="account/profile" element={<Profile />} />
+        <Route path="account/addresses" element={<Addresses />} />
+        <Route path="account/orders" element={<Orders />} />
+        <Route path="account/orders/:orderId" element={<OrderDetails />} />
+        <Route path="account/reviews" element={<Reviews />} />
+        <Route path="checkout" element={<Checkout />} />
       </Route>
 
       <Route path="login" element={<Login />} />
