@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { FaEye, FaEyeSlash, FaArrowRight } from "react-icons/fa";
 import { yupResolver } from '@hookform/resolvers/yup'
 import { loginSchema } from '../../validation/loginSchema'
 import { useLogin } from '../../hooks/useAuth'
@@ -122,12 +123,25 @@ const loginFormSubmit = async (data) => {
                   Forgot Password?
                 </Link>
               </div>
+              <div className="relative">
               <input {...register("password")} onBlur={() => trigger("password")} error={errors.password}
                 id="password" name="password"
-                type="password"
+                type={showHidePass ? "text" : "password"}
                 placeholder="••••••••"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
               />
+              <button
+                      type="button"
+                      onClick={() => setShowHidePass(!showHidePass)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      {showHidePass ? (
+                        <FaEyeSlash className="h-5 w-5" />
+                      ) : (
+                        <FaEye className="h-5 w-5" />
+                      )}
+                    </button>
+                    </div>
               <p className={`text-red-500 text-sm mt-1 h-5 transition-opacity duration-200 ${errors.password ? "opacity-100" : "opacity-0"}`}>
                 {errors.password?.message || " "}
               </p>
@@ -145,7 +159,12 @@ const loginFormSubmit = async (data) => {
               type="submit"
               className="w-full rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-950/10 transition hover:bg-slate-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-950/20 active:scale-[0.99]"
             >
-              Log in
+              
+                    <div className="flex items-center justify-center gap-2">
+                      Sign In
+                      {loading && <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> }
+                    </div>
+                  
             </button>
           </form>
 

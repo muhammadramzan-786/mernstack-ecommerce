@@ -386,12 +386,6 @@ export async function refreshAccessToken(req, res) {
 
         const user = await userModel.findById(decoded.id)
 
-        if (!user) {
-            return res.status(401).json({
-                message: "User not found"
-            });
-        }
-
         if (!user || !user.verified) {
             return res.status(401).json({
                 message: "User not found or not verified"
@@ -408,12 +402,16 @@ export async function refreshAccessToken(req, res) {
             role: user.role,
             tokenType: "access"
         }, config.ACCESS_TOKEN_SECRET, { expiresIn: "10m" })
+
         const newRefreshTokenHash = crypto.createHash("sha256").update(newRefreshToken).digest("hex")
+        storedToken.revokedAt = new Date()
+        await storedToken.save()
+        const alreadyExistRefreshToken = await refreshTokenModel.find({user: user._id})
 
     await refreshTokenModel.create({
         user: user._id,
         tokenHash: newRefreshTokenHash,
-        familyId: crypto.randomUUID(),
+        familyId: alreadyExistRefreshToken.familyId,
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
     })
 
@@ -426,12 +424,6 @@ export async function refreshAccessToken(req, res) {
 
         res.status(200).json({
             message: "Access token refreshed successfully",
-            // user: {
-            //     fullName: user.fullName,
-            //     username: user.username,
-            //     email: user.email,
-            //     avatar: user.avatar,
-            // },
             accessToken
         })
     } catch (error) {
